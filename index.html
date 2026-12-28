@@ -90,8 +90,8 @@ body:not(.dark) .controls button:disabled{color:#000;opacity:1;background:#edf0f
 @media(max-height:640px){#details .metric{margin-top:10px}#details .big{font-size:20px}}
 @media(max-height:515px){#details .metric{margin-top:5px}#details .big{font-size:17px}#details small{font-size:12px}}
 #cotPanel{display:none}
-.cotPage main{grid-template-columns:minmax(0,1fr) minmax(492px,51%);gap:6px}
-.cotPage #widthGrip,.cotPage aside,.cotPage.noChart article{display:none}
+.cotPage main{grid-template-columns:minmax(0,1fr) 12px var(--cotWidth,51%);gap:0}
+.cotPage.noChart #widthGrip,.cotPage aside,.cotPage.noChart article{display:none}
 .cotPage.noChart main{grid-template-columns:minmax(0,1fr)}
 .cotPage #cotPanel{display:flex;flex-direction:column;min-height:0;min-width:0;gap:5px;container-type:inline-size}
 #cotBody{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;background:var(--paper);border:1px solid var(--line);padding:6px;border-radius:14px;gap:6px}
@@ -138,6 +138,7 @@ body.cotPage:not(.dark) .cotCard,body.cotPage:not(.dark) #cotSummary>div{backgro
 }
 @media(max-width:850px){
  body.cotPage{height:auto;display:block}
+ .cotPage #widthGrip{display:none}
  .cotPage main{display:flex;flex-direction:column;height:auto}
  .cotPage article{height:55dvh;min-height:320px}
  .cotPage footer{position:sticky;bottom:0;z-index:4}
@@ -148,14 +149,46 @@ body.cotPage:not(.dark) .cotCard,body.cotPage:not(.dark) #cotSummary>div{backgro
  #cotCards.disagg .cotCard:last-child{grid-column:auto}
  #cotActions{grid-template-columns:1fr}.cotModes{grid-template-columns:repeat(3,1fr)}
 }
+#cotFit{display:contents}
+@media(min-width:851px){
+ .cotPage main{grid-template-rows:minmax(0,1fr)}
+ .cotPage #cotPanel{overflow:hidden;gap:4px}
+ #cotBody{display:block;position:relative;overflow:clip;padding:0}
+ #cotFit{display:flex;flex-direction:column;position:absolute;left:0;top:0;width:100%;min-height:100%;padding:4px;gap:4px;transform-origin:top left;container-type:inline-size}
+ #cotCards{grid-auto-rows:auto;align-content:stretch;gap:4px}
+ #cotActions{min-width:0}
+ #cotPanel .cotCard{justify-content:space-evenly}
+ #cotPanel .cotName{line-height:1.12}
+ #cotPanel .cotSpread b{display:flex;align-items:center;gap:7px}
+ #cotPanel .cotCell>div{flex-wrap:nowrap}
+ #cotPanel .cotPair{gap:4px}
+ #cotHeading{padding:1px 4px}
+ #cotPanel .cotCard,#cotSummary>div{padding:4px}
+ #cotPanel .cotCell,#cotPanel .cotSpread{padding:3px 4px}
+ #cotPanel .cotCell b{font-size:clamp(12px,2.07cqw,17px)}
+ #cotPanel .cotNet strong{font-size:clamp(13px,2.2cqw,18px)}
+ #cotPanel .cotCard{gap:3px}
+ #cotPanel .cotSpread{min-height:18px}
+ #cotSummary>div{flex-wrap:nowrap}
+ #cotPanel .cotNet small,#cotPanel .cotSpread small,#cotPanel .cotCell small{line-height:1.1}
+}
+@media(min-width:851px) and (max-height:610px){
+ #cotFit{gap:3px;padding:3px}
+ #cotPanel .cotCard,#cotSummary>div{padding:3px}
+ #cotPanel .cotCell,#cotPanel .cotSpread{padding:2px 3px}
+ #cotPanel .cotNet{display:grid;grid-template-columns:auto auto;gap:1px 5px;align-items:center}
+ #cotPanel .cotNet small:last-child{grid-column:1/-1}
+ #cotPanel .cotName{align-items:center}
+ #cotActions button,#cotActions select{padding:3px;font-size:11px}
+}
 </style>
 <header><div class="brand"><div class="logo"><b></b><b></b><b></b></div><h1>Gold Weekly</h1><span class="tag">COMEX · GC &nbsp; / &nbsp; USD</span></div><div class="center"><b>COT Report Dashboard</b><small id="range"></small></div><div class="pair"><button id="info">Data sources</button><button id="theme" aria-label="Toggle dark mode">☾</button></div></header>
 <main><article><canvas id="chart" aria-label="Weekly gold candlesticks, volume and CFTC open interest. Select a week using the navigation buttons."></canvas><div id="chartZoom" role="group" aria-label="Candle spacing"><button id="normalView" title="Zoom in" aria-label="Zoom in">+</button><button id="wideView" title="Show more weeks" aria-label="Zoom out to show more weeks">−</button></div><div class="grip" id="priceGrip" role="separator" aria-orientation="horizontal" aria-label="Price and volume" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="grip" id="volumeGrip" role="separator" aria-orientation="horizontal" aria-label="Volume and open interest" title="Drag to resize · Double-click to reset" tabindex="0"></div></article><div class="grip" id="widthGrip" role="separator" aria-orientation="vertical" aria-label="Sidebar width" title="Drag to resize · Double-click to reset" tabindex="0"></div>
 <aside><div class="details" id="details" aria-live="polite"></div><div class="grip" id="summaryGrip" role="separator" aria-orientation="horizontal" aria-label="Details height" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="controls"><nav><button id="mon">Monday report</button><button id="wed">Wednesday report</button></nav><div class="pair"><button id="prev">Previous week</button><button id="next">Next week</button></div><select id="week" aria-label="Select week"></select><button class="latest" id="latest">Latest week</button></div></aside><div id="cotPanel">
- <div id="cotBody">
+ <div id="cotBody"><div id="cotFit">
   <div id="cotHeading"><strong id="cotKind"></strong><span id="cotDate"></span></div>
   <div id="cotCards" aria-live="polite"></div>
-  <div id="cotSummary"></div>
+  <div id="cotSummary"></div></div>
  </div>
  <div id="cotActions">
   <div class="cotModes">
@@ -204,8 +237,12 @@ const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 function monthLabel(s){return Number(s.slice(8))+' '+months[Number(s.slice(5,7))-1]+' '+s.slice(2,4)}
 const defaults={price:.5,volume:.75,width:null,summary:null};
 let layout={...defaults};
-const storageKey='goldWeekly.layout.v2';
-try{let saved=JSON.parse(localStorage.getItem(storageKey));for(let k in defaults)if(Number.isFinite(saved?.[k]))layout[k]=saved[k]}catch{}
+let storageKey='goldWeekly.layout.v2';
+function loadLayout(){
+ storageKey=onCot?'goldWeekly.positions.layout.v1':'goldWeekly.layout.v2';
+ layout={...defaults};
+ try{const saved=JSON.parse(localStorage.getItem(storageKey));for(const k in defaults)if(Number.isFinite(saved?.[k]))layout[k]=saved[k]}catch{}
+}
 function saveLayout(){try{localStorage.setItem(storageKey,JSON.stringify(layout))}catch{}}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function limits(key){
@@ -218,16 +255,16 @@ function limits(key){
 }
 function pixels(key){
  const [size,lo,hi]=limits(key);
- const actual=key==='width'?side.offsetWidth:$('details').offsetHeight;
+ const actual=key==='width'?(onCot?$('cotPanel'):side).offsetWidth:$('details').offsetHeight;
  return clamp(layout[key]==null?actual:layout[key]*size,lo,hi);
 }
 function arrange(){
  for(let key of ['width','summary','price','volume']){
-  if(onCot&&(key==='width'||key==='summary'))continue;
+  if(onCot&&key==='summary')continue;
   let el=$(key+'Grip'),[size,lo,hi]=limits(key);
   if(!size||!el.getClientRects().length)continue;
   let value=pixels(key);
-  if(key==='width'||key==='summary')dashboard.style.setProperty('--'+(key==='width'?'side':'summary'),layout[key]!=null?value+'px':'');
+  if(key==='width'||key==='summary')dashboard.style.setProperty('--'+(key==='width'?(onCot?'cotWidth':'side'):'summary'),layout[key]!=null?value+'px':'');
   else el.style.top=clamp(value,6,size-6)+'px';
   for(let [attr,n] of [['min',lo],['max',hi],['now',value]])el.setAttribute('aria-value'+attr,Math.round(n));
   el.setAttribute('aria-valuetext',Math.round(100*value/size)+'%');
@@ -484,14 +521,14 @@ function inspect(){
  else draw();
 }
 c.ondblclick=e=>{
- if(onCot)autoInspect=false;
+
  cancelAnimationFrame(frame);frame=0;
  cross=cross?null:{x:e.offsetX,y:e.offsetY};
  c.classList.toggle('tracking',!!cross);
  if(cross)inspect();else draw();
 };
 c.onpointermove=e=>{
- if(!cross&&onCot&&autoInspect){cross={x:e.offsetX,y:e.offsetY};c.classList.add('tracking')}
+
  if(!cross)return;
  cross={x:e.offsetX,y:e.offsetY};
  if(!frame)frame=requestAnimationFrame(()=>{frame=0;inspect()});
@@ -508,7 +545,7 @@ const cot={"2023-12-26":[491343,152801,46347,30180,74400,261732,18308,137042,357
 // CFTC Gold futures only. Each offset points to long, short and optional spreading.
 const disaggGroups=[['Managed Money',1,true],['Swap Dealers',4,true],['Other Reportables',7,true],['Producer / Merchant / Processor / User',10,false],['Nonreportable Positions',12,false]];
 const legacyGroups=[['Non-Commercials',14,true],['Commercials',17,false],['Nonreportable Positions',12,false]];
-let onCot=false,legacyMode=false,totalMode=false,autoInspect=true,cotSchedule='',savedCross=null;
+let onCot=false,legacyMode=false,totalMode=false,cotSchedule='',savedCross=null;
 function cotPair(i){
  const report=cot[rows[i][0]];
  const prev=cot[i?rows[i-1][0]:'2023-12-26'];
@@ -519,6 +556,7 @@ function positionValues(report,prev,k,spread,total){
  const long=val(k),short=val(k+1);
  return {long,short,net:long==null?null:long-short,spread:spread?val(k+2):null};
 }
+let lastFit='';
 function renderCot(){
  const info=rows[idx],day=info[0],{report,prev}=cotPair(idx);
  const kind=legacyMode?'Legacy':'Disaggregated';
@@ -560,6 +598,8 @@ function renderCot(){
  const oi=report?.[0],delta=report&&prev?oi-prev[0]:null;
  $('cotSummary').innerHTML='<div><span><small>WEEK CLOSE</small>'+fmt(info[4],1)+'</span><span class="'+tone(pc)+'">'+(pc==null?'—':sg(pc,2)+'%')+'</span></div>'+
  '<div><span><small>TOTAL OPEN INTEREST</small>'+fmt(oi)+'</span><span class="'+tone(delta)+'"><small>'+pct(delta)+'</small>'+sg(delta)+'</span></div>';
+ const key=[legacyMode,totalMode,!!report,day].join('/');
+ if(lastFit!==key){lastFit=key;fitReport()}
 }
 function setChartHidden(hide){
  document.body.classList.toggle('noChart',hide);
@@ -577,10 +617,12 @@ function switchPage(){
  if(next===onCot)return;
  cancelAnimationFrame(frame);frame=0;
  if(next){
-  savedCross=cross;cross=null;autoInspect=true;
+  savedCross=cross;cross=null;
   legacyMode=false;totalMode=false;
  }else{cross=savedCross;setChartHidden(false)}
  onCot=next;
+ loadLayout();
+ $('widthGrip').setAttribute('aria-label',onCot?'COT panel width':'Sidebar width');
  document.body.classList.toggle('cotPage',next);
  c.classList.toggle('tracking',!!cross);
  $(next?'page1':'page2').removeAttribute('aria-current');
@@ -593,7 +635,26 @@ $('page1').onclick=()=>{location.hash='page1'};
 $('page2').onclick=()=>{location.hash='page2'};
 window.addEventListener('hashchange',switchPage);
 
-load('Monday');switchPage();const resizeObserver=new ResizeObserver(arrange);
+// Measure natural card height and scale only if the available space is smaller.
+function fitReport(){
+ if(!onCot)return;
+ const box=$('cotBody'),inner=$('cotFit');
+ const w=box.clientWidth,h=box.clientHeight;
+ if(!w||!h||getComputedStyle(inner).display==='contents')return;
+ const baseWidth=Math.max(510,w);
+ inner.style.width=baseWidth+'px';
+ inner.style.minHeight=h+'px';
+ let factor=Math.min(1,w/baseWidth,h/Math.max(h,inner.offsetHeight));
+ if(factor<1){
+  inner.style.width=Math.floor(w/factor)+'px';
+  inner.style.minHeight=Math.floor(h/factor)+'px';
+  factor=Math.min(factor,h/inner.offsetHeight);
+ }
+ inner.style.transform='scale('+factor+')';
+}
+const reportObserver=new ResizeObserver(fitReport);
+reportObserver.observe($('cotBody'));
+loadLayout();load('Monday');switchPage();const resizeObserver=new ResizeObserver(arrange);
 for(let el of [c,dashboard,side,$('details'),side.querySelector('.controls')])resizeObserver.observe(el);
 arrange();
 </script></html>
