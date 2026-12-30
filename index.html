@@ -950,7 +950,7 @@ function fitReport(){
 }
 const reportObserver=new ResizeObserver(fitReport);
 reportObserver.observe($('cotBody'));
-loadLayout();load('Monday');switchPage();const resizeObserver=new ResizeObserver(arrange);
+loadLayout();load('Monday');if(new URLSearchParams(location.search).get('gold')==='2')$('goldCme').click();switchPage();const resizeObserver=new ResizeObserver(arrange);
 for(let el of [c,dashboard,side,$('details'),side.querySelector('.controls')])resizeObserver.observe(el);
 arrange();
 </script></html>
