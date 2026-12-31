@@ -421,14 +421,19 @@ function refreshChart(){
 }
 $('market').onchange=()=>{comparisonGold=$('market').value==='cme';refreshChart()};
 $('cfd').onclick=()=>{adjusted=!adjusted;refreshChart()};
-let weekAnchor,dayAnchor;
+// A recent daily candle may map to a week beyond the normal scroll limit.
+let timeframeLeft=null;
+function mapCandle(bar,target,toDaily){
+ const dateKey=toDaily?bar[7]:bar[0];
+ const i=target.findIndex(r=>r[0]>=dateKey);
+ return i<0?target.length-1:i;
+}
 function timeframe(next){
  if(next===daily||onCot)return;
  if(next&&combined)setReport(false);
- const anchor=rows[idx][0],target=next?gold.Daily:gold[mode];
- const pick=next?(idx>=rows.length-2?target.length-1:target.findLastIndex(r=>r[0]<=anchor))
-   :idx===dayAnchor?weekAnchor:target.findIndex(r=>r[0]>=anchor);
- if(next){weekAnchor=idx;dayAnchor=pick;}
+ const target=next?gold.Daily:gold[mode];
+ const left=mapCandle(rows[start]||rows[idx],target,next);
+ const pick=mapCandle(rows[idx],target,next);
  daily=next;
  cancelAnimationFrame(frame);frame=0;cross=null;c.classList.remove('tracking');
  document.body.classList.toggle('daily',daily);
@@ -440,12 +445,24 @@ function timeframe(next){
  $('latest').textContent='Latest '+unit;
  $('week').setAttribute('aria-label','Select '+unit);
  c.setAttribute('aria-label',daily?'Daily gold candlesticks and CSV volume':'Weekly gold candlesticks, CSV volume and CFTC open interest');
- load(mode,pick<0?target.length-1:pick);
+ load(mode,pick,left);
  arrange();
 }
 $('dayView').onclick=()=>timeframe(true);
 $('weekView').onclick=()=>timeframe(false);
-function load(m,prior=idx){atLatest=true;mode=m;rows=chartRows(m);end=rows.length-1;$('mon').classList.toggle('active',m==='Monday');$('wed').classList.toggle('active',m==='Wednesday');$('week').innerHTML=rows.map((r,i)=>'<option value="'+i+'">'+date(r[0])+(!daily&&i===rows.length-1?' · Partial':'')+'</option>').reverse().join('');select(prior??end-1)}
+function load(m,prior=idx,left=null){
+ timeframeLeft=left;
+ atLatest=left===null;
+ mode=m;
+ rows=chartRows(m);
+ end=rows.length-1;
+ if(left!==null){
+  const width=c.clientWidth;
+  normalCount=baseCount(width);
+  end=left+candlesAt(zoom)-1;
+  if(prior<left||prior>end)prior=left;
+ }
+ $('mon').classList.toggle('active',m==='Monday');$('wed').classList.toggle('active',m==='Wednesday');$('week').innerHTML=rows.map((r,i)=>'<option value="'+i+'">'+date(r[0])+(!daily&&i===rows.length-1?' · Partial':'')+'</option>').reverse().join('');select(prior??end-1)}
 function diff(i,k){return rows[i]?.[k]!=null&&rows[i-1]?.[k]!=null?rows[i][k]-rows[i-1][k]:null}
 function select(i){
  if(!daily)c.setAttribute('aria-label',isCmeWeek()?'Weekly gold candles, CME '+(optNames[optMode()]||'GC '+volumeType.value)+' volume and CFTC open interest':'Weekly gold candles, CSV volume and CFTC open interest');
@@ -531,16 +548,21 @@ for(const key in defaults){
  };
 }
 
+function baseCount(width){
+ const plot=width-(width<600?65:87)-9;
+ return Math.min(rows.length,42,Math.max(1,Math.floor(plot/25)));
+}
 function draw(){
 let W=c.clientWidth,H=c.clientHeight,d=window.devicePixelRatio||1;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}g.resetTransform();if(W<110||!H)return;g.scale(d,d);
 let S=getComputedStyle(document.body),v=k=>S.getPropertyValue('--'+k).trim(),ink=S.color,mut=v('muted'),line=v('line'),bg=v('paper'),red=v('red'),blue=v('blue'),green=v('green'),R=W-(W<600?65:87),L=9;
-normalCount=Math.min(rows.length,42,Math.max(1,Math.floor((R-L)/25)));
+normalCount=baseCount(W);
 N=candlesAt(zoom);
 $('normalView').disabled=zoom===0;
 $('wideView').disabled=zoom===counts.length-1;
 
 // Only the viewport can extend beyond the final observation.
-rightGap=centerGap(N);
+if(atLatest)timeframeLeft=null;
+rightGap=Math.max(centerGap(N),timeframeLeft===null?0:timeframeLeft+N-rows.length);
 const last=rows.length-1,limit=last+rightGap;
 end=clamp(atLatest?last+defaultGap(N):end,N-1,limit);
 if(idx>end)end=idx;
