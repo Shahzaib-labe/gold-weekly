@@ -277,10 +277,32 @@ footer .layoutTools button{padding:5px 9px;font-size:12px}
 @media(max-width:900px){header .center{margin:0;flex:1;min-width:200px}#chartZoom{flex-basis:100%;justify-content:center}footer .brand{order:3}footer .pages{margin-left:auto}}
 @media(max-width:540px){footer .layoutTools{justify-content:center;width:100%}footer .pages{margin:auto}footer .teamNames{font-size:9px}footer .brand h1{font-size:14px}footer .logo{display:none}footer .brandText{margin:0}#chartZoom{row-gap:3px}header .center{min-width:155px}}
 @media(min-width:1240px){footer{display:grid;grid-template-columns:1fr auto 1fr}footer .pages{justify-self:end}}
+
+body{grid-template-rows:minmax(0,1fr) auto}
+main,body.cotPage main{padding-top:0;padding-bottom:1px}
+article{border-top-left-radius:6px;border-top-right-radius:6px}
+article canvas{inset:0}
+article #chartZoom{position:absolute;z-index:2;left:3px;top:1px;max-width:calc(100% - 6px);width:max-content;flex-wrap:nowrap;gap:5px;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;background:var(--paper);border-radius:8px}
+#chartZoom>*{flex-shrink:0}
+#chartZoom #foldTools{width:16px;height:21px;border:0;font-size:20px;border-radius:5px;color:var(--muted)}
+article #chartZoom.folded>:not(#foldTools){display:none}
+#reportHead{flex:0 0 auto;flex-wrap:nowrap;min-height:32px;height:auto;gap:4px;padding:3px 5px;border-radius:10px;margin-bottom:2px;overflow:hidden;order:0}
+#reportHead .center{flex:1 1 auto;min-width:0;margin:0;width:auto;font-size:13px;gap:1px;order:0}
+#reportHead small{font-size:11px}
+#reportHead .pair{gap:3px}
+#reportHead button{padding:0;width:23px;height:24px;font-size:15px}
+#reportHead #chartZoom{flex:none;width:auto}
+#reportHead #market{width:116px}
+#cotPanel #reportHead{margin:0}
+@container(max-width:570px){article #instrument{display:none}article #chartZoom{gap:3px}}
+@container(max-width:440px){article #chartZoom{zoom:.84}}
+@container(max-width:365px){article #chartZoom{zoom:.74}}
+@media(min-width:701px){footer{padding-block:1px}footer .brand h1{font-size:14px}footer .teamNames{font-size:10px}footer .logo{height:25px;width:25px}}
+@media(max-width:700px) and (orientation:portrait){#reportHead{order:1}article{height:calc(100dvh - 110px)}}
 </style>
-<header><div id="chartZoom" role="group" aria-label="Candle spacing, timeframe and volume"><strong id="instrument">Gold futures</strong><button id="normalView" title="Zoom in" aria-label="Zoom in">+</button><button id="wideView" title="Show more candles" aria-label="Zoom out to show more candles">−</button><button class="tf" id="dayView" aria-pressed="false" title="Daily candles">1D</button><button class="tf" id="weekView" aria-pressed="true" title="Weekly candles">1W</button><label id="volumePicker" hidden title="CME volume · Total"><svg width="40" height="20" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L8 3l4 4 8-6M2 18v-4h5v4m2 0v-7h5v7m2 0V8h5v10M1 18h21M30 8l4 4 4-4"/></svg><select id="volumeType" aria-label="Futures volume"><option disabled value="">Futures</option><option selected>Total</option><option>Globex</option><option>OTC</option></select></label><label id="optPicker" hidden title="Options volume"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path fill="#277db4" d="M1 10h4v5H1zM7 6h4v9H7zM13 9h4v6h-4z"/><path fill="#ec892d" d="M1 5h4v4H1zM7 1h4v4H7zM13 3h4v5h-4z"/></svg><span id="optLabel">Options</span><span aria-hidden="true">▾</span><select id="optType" aria-label="Options volume"><option disabled selected value="">Options volume</option><optgroup label="Gold options · OG"><option value="both">Call vs Put</option><option value="total">Total Options (OG)</option><option value="call">Call Volume</option><option value="put">Put Volume</option></optgroup><optgroup label="Weekly expiries"><option value="weekly">Weekly Options only</option><option value="all">OG + Weekly Options</option></optgroup></select></label><select id="market" aria-label="Gold data"><option value="original">GOLD 1 · Original</option><option value="cme">GOLD 2 · CME</option></select></div><div class="center"><b>COT Report Dashboard</b><small id="range"></small></div><div class="pair"><button id="info">Data sources</button><button id="theme" aria-label="Toggle dark mode">☾</button></div></header>
-<main><article><canvas id="chart" aria-label="Weekly gold candlesticks, volume and CFTC open interest. Select a week using the navigation buttons."></canvas><div class="grip" id="priceGrip" role="separator" aria-orientation="horizontal" aria-label="Price and volume" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="grip" id="volumeGrip" role="separator" aria-orientation="horizontal" aria-label="Volume and open interest" title="Drag to resize · Double-click to reset" tabindex="0"></div></article><div class="grip" id="widthGrip" role="separator" aria-orientation="vertical" aria-label="Sidebar width" title="Drag to resize · Double-click to reset" tabindex="0"></div>
-<aside><div class="details" id="details" aria-live="polite"></div><div class="grip" id="summaryGrip" role="separator" aria-orientation="horizontal" aria-label="Details height" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="controls"><nav><button id="mon">Monday report</button><button id="wed">Wednesday report</button></nav><div class="pair"><button id="prev">Previous week</button><button id="next">Next week</button></div><select id="week" aria-label="Select week"></select><button class="latest" id="latest">Latest week</button></div></aside><div id="cotPanel">
+
+<main><article><div id="chartZoom" role="group" aria-label="Candle spacing, timeframe and volume"><button type="button" id="foldTools" title="Hide chart controls" aria-label="Hide chart controls" aria-expanded="true">‹</button><strong id="instrument">Gold futures</strong><button id="normalView" title="Zoom in" aria-label="Zoom in">+</button><button id="wideView" title="Show more candles" aria-label="Zoom out to show more candles">−</button><button class="tf" id="dayView" aria-pressed="false" title="Daily candles">1D</button><button class="tf" id="weekView" aria-pressed="true" title="Weekly candles">1W</button><label id="volumePicker" hidden title="CME volume · Total"><svg width="40" height="20" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L8 3l4 4 8-6M2 18v-4h5v4m2 0v-7h5v7m2 0V8h5v10M1 18h21M30 8l4 4 4-4"/></svg><select id="volumeType" aria-label="Futures volume"><option disabled value="">Futures</option><option selected>Total</option><option>Globex</option><option>OTC</option></select></label><label id="optPicker" hidden title="Options volume"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path fill="#277db4" d="M1 10h4v5H1zM7 6h4v9H7zM13 9h4v6h-4z"/><path fill="#ec892d" d="M1 5h4v4H1zM7 1h4v4H7zM13 3h4v5h-4z"/></svg><span id="optLabel">Options</span><span aria-hidden="true">▾</span><select id="optType" aria-label="Options volume"><option disabled selected value="">Options volume</option><optgroup label="Gold options · OG"><option value="both">Call vs Put</option><option value="total">Total Options (OG)</option><option value="call">Call Volume</option><option value="put">Put Volume</option></optgroup><optgroup label="Weekly expiries"><option value="weekly">Weekly Options only</option><option value="all">OG + Weekly Options</option></optgroup></select></label><select id="market" aria-label="Gold data"><option value="original">GOLD 1 · Original</option><option value="cme">GOLD 2 · CME</option></select></div><canvas id="chart" aria-label="Weekly gold candlesticks, volume and CFTC open interest. Select a week using the navigation buttons."></canvas><div class="grip" id="priceGrip" role="separator" aria-orientation="horizontal" aria-label="Price and volume" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="grip" id="volumeGrip" role="separator" aria-orientation="horizontal" aria-label="Volume and open interest" title="Drag to resize · Double-click to reset" tabindex="0"></div></article><div class="grip" id="widthGrip" role="separator" aria-orientation="vertical" aria-label="Sidebar width" title="Drag to resize · Double-click to reset" tabindex="0"></div>
+<aside><header id="reportHead"><div class="center"><b>COT Report Dashboard</b><small id="range"></small></div><div class="pair"><button id="info" aria-label="Data sources" title="Data sources">ⓘ</button><button id="theme" aria-label="Toggle dark mode">☾</button></div></header><div class="details" id="details" aria-live="polite"></div><div class="grip" id="summaryGrip" role="separator" aria-orientation="horizontal" aria-label="Details height" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="controls"><nav><button id="mon">Monday report</button><button id="wed">Wednesday report</button></nav><div class="pair"><button id="prev">Previous week</button><button id="next">Next week</button></div><select id="week" aria-label="Select week"></select><button class="latest" id="latest">Latest week</button></div></aside><div id="cotPanel">
  <div id="cotBody"><div id="cotFit">
   <div id="cotHeading"><strong id="cotKind"></strong><span id="cotDate"></span></div>
   <div id="cotCards" aria-live="polite"></div>
@@ -454,7 +476,7 @@ function limits(key){
  switch(key){
  case 'price':case 'volume':return [h,0,h];
  case 'width':return [w,0,Math.max(0,w-20)];
- case 'summary':return [sh,0,Math.max(0,sh-side.querySelector('.controls').offsetHeight-16)];
+ case 'summary':return [sh,0,Math.max(0,sh-side.querySelector('.controls').offsetHeight-$('reportHead').offsetHeight-16)];
  }
 }
 function pixels(key){
@@ -536,7 +558,7 @@ function badge(cx,cy,w,h,label,color){
 }
 const P=pixels('price'),B=pixels('volume'),V=B-P,O=H-B;
 function scale(y0,y1,vals,n,dec,zero=false){
- let a=Math.min(...vals),b=Math.max(...vals),pad=(b-a)*(dec===1 ? .025 : .065)||1;
+ let a=Math.min(...vals),b=Math.max(...vals),pad=(b-a)*(dec===1 ? .012 : .065)||1;
  if(zero){a=0;b=Math.max(b*1.02,1)}else{a-=pad;b+=pad}
  const y=t=>y1-(t-a)/(b-a)*(y1-y0);
  if(y1-y0>22)for(let j=0;j<=n;j++){
@@ -577,7 +599,20 @@ function dates(bottom){
 }
 const priceDates=V<55&&P>100;
 panel(0,P,()=>{
- const top=Math.min(9,P*.11),base=P-(priceDates?24:Math.min(10,P*.1));
+ const barTools=$('chartZoom');
+ barTools.hidden=P<45||W<120;
+ const toolBox=barTools.getBoundingClientRect(),toolEdge=toolBox.width+4;
+ const base=P-(priceDates?24:Math.min(7,P*.1));
+ const edge=Math.min(8,P*.11),high=Math.max(...A.map(r=>r[2])),low=Math.min(...A.map(r=>r[3]));
+ let top=edge;
+ if(!barTools.hidden&&high>low){
+  const bottom=toolBox.height+3;
+  for(let j=0;j<A.length&&x(start+j)-dx*.3<=toolEdge;j++){
+   const f=(high-A[j][2])/(high-low);
+   if(f<1)top=Math.max(top,Math.min(bottom,(bottom-f*base)/(1-f)));
+  }
+  top=Math.min(top,base-6);
+ }
  const py=scale(top,base,A.flatMap(r=>[r[2],r[3]]),P<155?2:4,1);
  if(cross&&focusY<P)readout=fmt(py.valueAt(focusY),1);
  A.forEach((r,j)=>{
@@ -946,7 +981,19 @@ function renderCot(){
  const key=[legacyMode,totalMode,!!report,day].join('/');
  if(lastFit!==key){lastFit=key;fitReport()}
 }
+$('foldTools').onclick=()=>{
+ const folded=$('chartZoom').classList.toggle('folded');
+ const b=$('foldTools');
+ b.textContent=folded?'›':'‹';
+ b.title=folded?'Show chart controls':'Hide chart controls';
+ b.setAttribute('aria-label',b.title);
+ b.setAttribute('aria-expanded',String(!folded));
+ draw();
+};
 function setChartHidden(hide){
+ (onCot?$('cotPanel'):side).prepend($('reportHead'));
+ if(hide){$('chartZoom').hidden=false;$('reportHead').prepend($('chartZoom'));}
+ else c.parentElement.prepend($('chartZoom'));
  document.body.classList.toggle('noChart',hide);
  $('hideChart').textContent=hide?'Show Chart':'Hide Chart';
 }
@@ -1006,6 +1053,6 @@ function fitReport(){
 const reportObserver=new ResizeObserver(fitReport);
 reportObserver.observe($('cotBody'));
 loadLayout();load('Monday');if(location.protocol==='file:'||new URLSearchParams(location.search).get('gold')==='2'){comparisonGold=true;refreshChart();}switchPage();const resizeObserver=new ResizeObserver(arrange);
-for(let el of [c,dashboard,side,$('details'),side.querySelector('.controls')])resizeObserver.observe(el);
+for(let el of [c,dashboard,side,$('chartZoom'),$('reportHead'),$('details'),side.querySelector('.controls')])resizeObserver.observe(el);
 arrange();
 </script></html>
