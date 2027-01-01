@@ -587,7 +587,7 @@ const dashboard=document.querySelector('main'),side=document.querySelector('asid
 let cross=null,frame=0;
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 function monthLabel(s){return Number(s.slice(8))+' '+months[Number(s.slice(5,7))-1]+' '+s.slice(2,4)}
-const defaults={price:.5,volume:.75,width:null,summary:null};
+const defaults={price:.42,volume:.75,width:null,summary:null};
 let layout={...defaults};
 let storageKey='goldWeekly.layout.v2';
 function loadLayout(){
