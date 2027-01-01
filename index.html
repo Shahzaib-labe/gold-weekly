@@ -347,9 +347,14 @@ body.dark{--call:#62bcff;--put:#cc99ff;--gc:#50d6b5}
 #vpDates{font-size:11px}
 .vpLegend{padding-block:5px;border-block:1px solid var(--line);flex:none;color:var(--muted)}
 @media(max-width:700px) and (orientation:portrait){#vpSide{flex:0 0 405px}}
+.heightTools{display:grid;gap:1px}
+#chartZoom .heightTools button{width:24px;height:12px;border:0;border-radius:3px;background:transparent;color:inherit}
+#chartZoom .heightTools button:hover{background:#efc66e;color:#172e45}
+.heightTools svg{width:13px;height:10px;fill:currentColor}
+#shorter svg{transform:rotate(180deg)}
 </style>
 
-<main><article><div id="chartZoom" role="group" aria-label="Candle spacing, timeframe and volume"><button type="button" id="foldTools" title="Hide chart controls" aria-label="Hide chart controls" aria-expanded="true">‹</button><strong id="instrument">Gold futures</strong><button id="normalView" title="Zoom in" aria-label="Zoom in">+</button><button id="wideView" title="Show more candles" aria-label="Zoom out to show more candles">−</button><button class="tf" id="dayView" aria-pressed="false" title="Daily candles">1D</button><button class="tf" id="weekView" aria-pressed="true" title="Weekly candles">1W</button><label id="volumePicker" hidden title="CME volume · Total"><svg width="40" height="20" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L8 3l4 4 8-6M2 18v-4h5v4m2 0v-7h5v7m2 0V8h5v10M1 18h21M30 8l4 4 4-4"/></svg><select id="volumeType" aria-label="Futures volume"><option disabled value="">Futures</option><option selected>Total</option><option>Globex</option><option>OTC</option></select></label><label id="optPicker" hidden title="Options volume"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path fill="#277db4" d="M1 10h4v5H1zM7 6h4v9H7zM13 9h4v6h-4z"/><path fill="#ec892d" d="M1 5h4v4H1zM7 1h4v4H7zM13 3h4v5h-4z"/></svg><span id="optLabel">Options</span><span aria-hidden="true">▾</span><select id="optType" aria-label="Options volume"><option disabled selected value="">Options volume</option><optgroup label="Gold options · OG"><option value="both">Call vs Put</option><option value="total">Total Options (OG)</option><option value="call">Call Volume</option><option value="put">Put Volume</option></optgroup><optgroup label="Weekly expiries"><option value="weekly">Weekly Options only</option><option value="all">OG + Weekly Options</option></optgroup></select></label><button id="vp" aria-pressed="false" title="Draw a volume profile rectangle or click one candle">VP</button></div><div class="plotArea"><span hidden id="vpMsg" role="status"></span><canvas id="chart" aria-label="Weekly gold candlesticks, volume and CFTC open interest. Select a week using the navigation buttons."></canvas><div class="grip" id="priceGrip" role="separator" aria-orientation="horizontal" aria-label="Price and volume" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="grip" id="volumeGrip" role="separator" aria-orientation="horizontal" aria-label="Volume and open interest" title="Drag to resize · Double-click to reset" tabindex="0"></div></div></article><div class="grip" id="widthGrip" role="separator" aria-orientation="vertical" aria-label="Sidebar width" title="Drag to resize · Double-click to reset" tabindex="0"></div>
+<main><article><div id="chartZoom" role="group" aria-label="Candle spacing, timeframe and volume"><button type="button" id="foldTools" title="Hide chart controls" aria-label="Hide chart controls" aria-expanded="true">‹</button><strong id="instrument">Gold futures</strong><button id="normalView" title="Zoom in" aria-label="Zoom in">+</button><button id="wideView" title="Show more candles" aria-label="Zoom out to show more candles">−</button><span class="heightTools" role="group" aria-label="Candle height"><button id="taller" aria-label="Increase candle height" title="Taller candles"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7 1 Q8 -.3 9 1 L15.4 9.5 Q16.8 12 14 12 H2 Q-.8 12 .6 9.5Z"/></svg></button><button id="shorter" aria-label="Decrease candle height" title="Shorter candles"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M7 1 Q8 -.3 9 1 L15.4 9.5 Q16.8 12 14 12 H2 Q-.8 12 .6 9.5Z"/></svg></button></span><button class="tf" id="dayView" aria-pressed="false" title="Daily candles">1D</button><button class="tf" id="weekView" aria-pressed="true" title="Weekly candles">1W</button><label id="volumePicker" hidden title="CME volume · Total"><svg width="40" height="20" viewBox="0 0 40 20" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L8 3l4 4 8-6M2 18v-4h5v4m2 0v-7h5v7m2 0V8h5v10M1 18h21M30 8l4 4 4-4"/></svg><select id="volumeType" aria-label="Futures volume"><option disabled value="">Futures</option><option selected>Total</option><option>Globex</option><option>OTC</option></select></label><label id="optPicker" hidden title="Options volume"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path fill="#277db4" d="M1 10h4v5H1zM7 6h4v9H7zM13 9h4v6h-4z"/><path fill="#ec892d" d="M1 5h4v4H1zM7 1h4v4H7zM13 3h4v5h-4z"/></svg><span id="optLabel">Options</span><span aria-hidden="true">▾</span><select id="optType" aria-label="Options volume"><option disabled selected value="">Options volume</option><optgroup label="Gold options · OG"><option value="both">Call vs Put</option><option value="total">Total Options (OG)</option><option value="call">Call Volume</option><option value="put">Put Volume</option></optgroup><optgroup label="Weekly expiries"><option value="weekly">Weekly Options only</option><option value="all">OG + Weekly Options</option></optgroup></select></label><button id="vp" aria-pressed="false" title="Draw a volume profile rectangle or click one candle">VP</button></div><div class="plotArea"><span hidden id="vpMsg" role="status"></span><canvas id="chart" aria-label="Weekly gold candlesticks, volume and CFTC open interest. Select a week using the navigation buttons."></canvas><div class="grip" id="priceGrip" role="separator" aria-orientation="horizontal" aria-label="Price and volume" title="Drag to resize · Double-click to reset" tabindex="0"></div><div class="grip" id="volumeGrip" role="separator" aria-orientation="horizontal" aria-label="Volume and open interest" title="Drag to resize · Double-click to reset" tabindex="0"></div></div></article><div class="grip" id="widthGrip" role="separator" aria-orientation="vertical" aria-label="Sidebar width" title="Drag to resize · Double-click to reset" tabindex="0"></div>
 <aside><header id="reportHead"><div class="center"><b>COT Report Dashboard</b><small id="range"></small></div><div class="pair"><button id="vpBack" hidden title="Return to volume profile">VP</button><button id="info" aria-label="Data sources" title="Data sources">ⓘ</button><button id="theme" aria-label="Toggle dark mode">☾</button></div></header><div id="vpSide" hidden>
 <div class="vpHead"><strong>Volume Profile</strong><button id="vpStats">Stats</button><button id="vpDelete">Delete</button></div>
 <div id="vpDates"></div><div id="vpTotal"></div>
@@ -627,7 +632,14 @@ function adjust(key,value){
  if(key==='volume')layout.price=Math.min(layout.price,layout.volume);
  arrange();
 }
-function resetLayout(){if(onCot)setChartHidden(false);layout={...defaults};saveLayout();arrange()}
+let heightStep=0;
+function candleHeight(step){
+ heightStep=clamp(heightStep+step,-12,24);
+ draw();
+}
+$('taller').onclick=()=>candleHeight(1);
+$('shorter').onclick=()=>candleHeight(-1);
+function resetLayout(){heightStep=0;if(onCot)setChartHidden(false);layout={...defaults};saveLayout();arrange()}
 $('reset').onclick=resetLayout;
 for(const key in defaults){
  const el=$(key+'Grip'),horizontal=key==='width';
@@ -755,6 +767,8 @@ let W=c.clientWidth,H=c.clientHeight,d=window.devicePixelRatio||1;if(c.width!==M
 let S=getComputedStyle(document.body),v=k=>S.getPropertyValue('--'+k).trim(),ink=S.color,mut=v('muted'),line=v('line'),bg=v('paper'),red=v('red'),blue=v('blue'),green=v('green'),R=W-(W<600?65:87),L=9;
 normalCount=baseCount(W);
 N=candlesAt(zoom);
+$('taller').disabled=heightStep===24;
+$('shorter').disabled=heightStep===-12;
 $('normalView').disabled=zoom===0;
 $('wideView').disabled=zoom===counts.length-1;
 
@@ -781,9 +795,16 @@ function badge(cx,cy,w,h,label,color){
  txt(label,cx,cy,'#fff','center',12,true);
 }
 const P=pixels('price'),B=pixels('volume'),V=B-P,O=H-B;
-function scale(y0,y1,vals,n,dec,zero=false){
+function scale(y0,y1,vals,n,dec,zero=false,vertical=0){
  let a=Math.min(...vals),b=Math.max(...vals),pad=(b-a)*(dec===1 ? .012 : .065)||1;
  if(zero){a=0;b=Math.max(b*1.02,1)}else{a-=pad;b+=pad}
+ if(vertical){
+  // Keep the latest visible close in view without following crosshair movement.
+  const span=b-a,range=span/Math.pow(1.12,vertical);
+  const mid=(a+b)/2;
+  const center=vertical<0?mid:clamp(mid,rows[lastVisible][4]-.32*range,rows[lastVisible][4]+.32*range);
+  a=center-range/2;b=center+range/2;
+ }
  const y=t=>y1-(t-a)/(b-a)*(y1-y0);
  if(y1-y0>22)for(let j=0;j<=n;j++){
   let t=a+(b-a)*j/n;
@@ -825,7 +846,7 @@ const priceDates=V<55&&P>100;
 panel(0,P,()=>{
  const base=P-(priceDates?24:Math.min(7,P*.1));
  const top=Math.min(10,P*.11);
- const py=scale(top,base,A.flatMap(r=>[r[2],r[3]]),P<155?2:4,1);
+ const py=scale(top,base,A.flatMap(r=>[r[2],r[3]]),P<155?2:4,1,false,heightStep);
  vpAxis={py,top,base};
  if(cross&&focusY<P)readout=fmt(py.valueAt(focusY),1);
  A.forEach((r,j)=>{
@@ -834,7 +855,7 @@ panel(0,P,()=>{
   rect(X-w/2,py(Math.max(r[1],r[4])),w,Math.max(1.6,Math.abs(py(r[1])-py(r[4]))),col);
  });
  const r=rows[cross?lastVisible:idx],Y=py(r[4]),col=r[4]>=r[1]?blue:red;
- if(P>45){
+ if(P>45&&Y>=0&&Y<=base){
   if(cross)ln(x(lastVisible)+dx*.28,Y,R,Y,col,1,[2,3]);
   badge((R+W)/2-1,Y,W-R-3,20,fmt(r[4],1),col);
  }
